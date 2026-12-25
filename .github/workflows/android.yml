@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -29,7 +28,16 @@ jobs:
 
       - name: Extract Android source
         run: |
-          unzip -o CoCBuilderAssistant-Android-Source.zip -d android-source
+          unzip -o StrategyCompanion-Android-Source.zip -d android-source
+          mv android-source/coc-builder-assistant android-source/strategy-companion
+
+      - name: Audit remaining legacy branding
+        run: |
+          echo "=== Remaining old-name references (source audit) ==="
+          grep -RniE 'CoCBuilderAssistant|CoC Builder Assistant|coc-builder-assistant' android-source/strategy-companion \
+            --exclude='*.jar' --exclude='*.png' --exclude='*.jpg' || true
+          echo "=== Android app label declarations ==="
+          find android-source/strategy-companion -type f \( -name 'AndroidManifest.xml' -o -name 'strings.xml' \) -print
 
       - name: Locate Android SDK
         run: |
@@ -57,7 +65,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          root = Path("android-source/coc-builder-assistant/app")
+          root = Path("android-source/strategy-companion/app")
           files = [
               root / "build.gradle.kts",
               root / "build.gradle"
@@ -108,13 +116,13 @@ jobs:
 
       - name: Build APK
         run: |
-          cd android-source/coc-builder-assistant
+          cd android-source/strategy-companion
           gradle assembleDebug --stacktrace
 
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: CoCBuilderAssistant-APK
-          path: android-source/coc-builder-assistant/app/build/outputs/apk/debug/*.apk
+          name: StrategyCompanion-APK
+          path: android-source/strategy-companion/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
